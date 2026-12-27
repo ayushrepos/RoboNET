@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RoboNET</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RoboNET.styles.css" asp-append-version="true" />
+    <style>
+        /* Promo banner below the navbar */
+        .promo-banner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 5px 48px;
+            background: #3d7a3d;
+            color: #ffffff;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .promo-banner a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .promo-banner a:hover,
+        .promo-banner a:focus-visible {
+            text-decoration: underline;
+        }
+
+        .promo-banner-close {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #ffffff;
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+
+        .promo-banner-close svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        /* Keep the footer at the bottom of the page */
+        body {
+            margin-bottom: 0;
+        }
+
+        .site-footer {
+            margin-top: auto;
+            background: #ffffff;
+        }
+
+        /* McMaster-style "Our Services" strip, shown in the footer on every page */
+        .robo-services {
+            padding: 14px 20px 18px;
+            background: #ffffff;
+            color: #222222;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            text-align: left;
+        }
+
+        .robo-services h2 {
+            margin: 0 0 28px;
+            color: #1c1c1c;
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .robo-services-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            column-gap: 40px;
+            row-gap: 24px;
+        }
+
+        .robo-service {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding-top: 10px;
+            border-top: 4px solid #3c773c;
+        }
+
+        .robo-service h3 {
+            margin: 0 0 8px;
+            color: #2f6b3a;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .robo-service h3 svg {
+            width: 14px;
+            height: 14px;
+            margin-left: 4px;
+            vertical-align: -2px;
+            color: #3c773c;
+        }
+
+        .robo-service p {
+            margin: 0 0 16px;
+            color: #222222;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .robo-service a {
+            align-self: flex-start;
+            margin-top: auto;
+            color: #146eb4;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .robo-service a:hover,
+        .robo-service a:focus-visible {
+            text-decoration: underline;
+        }
+
+        @@media (max-width: 1200px) {
+            .robo-services-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                column-gap: 28px;
+            }
+        }
+
+        @@media (max-width: 700px) {
+            .robo-services-grid {
+                grid-template-columns: 1fr;
+                row-gap: 20px;
+            }
+
+            .robo-services h2 {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RoboNET</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="promo-banner" id="promo-banner" role="region" aria-label="QuickBooks announcement">
+            <span>Connect to QuickBooks and get invoices and receipts automatically. <a href="#">Click here to learn more.</a></span>
+            <button type="button" class="promo-banner-close" id="promo-banner-close" aria-label="Close announcement">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
+        </div>
+    </header>
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <section class="robo-services" aria-labelledby="robo-services-title">
+            <h2 id="robo-services-title">Our Services</h2>
+
+            <div class="robo-services-grid">
+                <article class="robo-service">
+                    <h3>Same or next day delivery</h3>
+                    <p>98% of orders ship from stock today at standard rates.</p>
+                    <a href="#">Delivery in Your Area</a>
+                </article>
+
+                <article class="robo-service">
+                    <h3>Here when you need us</h3>
+                    <p>Whatever you need, whenever you need us, your call is answered in seconds and your email in minutes.</p>
+                    <a href="#">Contact Us</a>
+                </article>
+
+                <article class="robo-service">
+                    <h3>Expect high-quality products</h3>
+                    <p>We handpick every product we sell, verify every specification, and stand behind it all.</p>
+                    <a href="#">Learn More</a>
+                </article>
+
+                <article class="robo-service">
+                    <h3>
+                        Streamline your design process with CAD
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+                            <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+                        </svg>
+                    </h3>
+                    <p>Download CAD models for our products from our site or Solidworks Add-In.</p>
+                    <a href="#">Learn More</a>
+                </article>
+
+                <article class="robo-service">
+                    <h3>
+                        Maintain traceability with material certificates
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="9" r="5" />
+                            <path d="m9.8 9.2 1.6 1.6 2.8-2.9M8.5 14.5 7 21l5-2.5 5 2.5-1.5-6.5" />
+                        </svg>
+                    </h3>
+                    <p>Material certificates emailed and available for download as soon as your order ships.</p>
+                    <a href="#">Learn More</a>
+                </article>
+            </div>
+        </section>
+    </footer>
+    <script>
+        (() => {
+            const banner = document.getElementById('promo-banner');
+            if (!banner) return;
+
+            try {
+                if (sessionStorage.getItem('promoBannerDismissed') === '1') {
+                    banner.remove();
+                    return;
+                }
+            } catch (e) { }
+
+            const closeButton = document.getElementById('promo-banner-close');
+            if (!closeButton) return;
+
+            closeButton.addEventListener('click', () => {
+                banner.remove();
+                try { sessionStorage.setItem('promoBannerDismissed', '1'); } catch (e) { }
+            });
+        })();
+    </script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+
+<style>
+    .confirm-page {
+        padding: 20px 12px 40px;
+    }
+
+    .confirm-box {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 36px 32px;
+        border: 1px solid #d9d9d9;
+        border-top: 4px solid #3c773c;
+        background: #ffffff;
+        text-align: center;
+    }
+
+    .confirm-box svg {
+        width: 46px;
+        height: 46px;
+        margin: 0 0 14px;
+        color: #3c773c;
+    }
+
+    .confirm-box h1 {
+        margin: 0 0 10px;
+        color: #1c1c1c;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .confirm-box p {
+        margin: 0 0 22px;
+        color: #555555;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+</style>
+
+<div class="confirm-page">
+    <div class="confirm-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8.5 12.2 2.4 2.4 4.6-5.2" />
+        </svg>
+        <h1>Thanks &mdash; your order is on its way</h1>
+        <p>We have received your order. This demo store does not process payment or save orders, so nothing will be charged.</p>
+        <a class="mm-btn" asp-controller="Category" asp-action="Index">Continue Shopping</a>
+    </div>
+</div>

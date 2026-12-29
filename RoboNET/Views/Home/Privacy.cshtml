@@ -1,6 +1,47 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+@await Html.PartialAsync("_StoreStyles")
+
+<style>
+    .info-page {
+        max-width: 760px;
+        padding: 8px 12px 34px;
+    }
+
+    .info-page h1 {
+        margin: 0 0 8px;
+        color: #1c1c1c;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .info-page h2 {
+        margin: 26px 0 8px;
+        color: #1c1c1c;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .info-page p {
+        margin: 0 0 12px;
+        color: #333333;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="info-page">
+    <h1>Privacy Policy</h1>
+    <p>RoboNET respects your privacy. This demo storefront keeps your order list in the server session and remembers whether you closed the announcement banner in your browser, so the site works the way you expect while you shop.</p>
+
+    <h2>What we collect</h2>
+    <p>We only use the information needed to run the store: the parts you add to your order and basic request details such as your browser type. We do not sell or share personal information.</p>
+
+    <h2>How we use it</h2>
+    <p>Order information is used solely to show your cart and totals during your visit. Placing an order in this demo clears your session cart and does not store any order history.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy can be sent to the RoboNET team.</p>
+</div>

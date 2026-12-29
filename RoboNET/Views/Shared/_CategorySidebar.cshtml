@@ -1,0 +1,129 @@
+@model CategorySidebarViewModel
+
+<style>
+    /* McMaster-Carr style category sidebar */
+    body > .container {
+        max-width: none;
+        width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    body > .container > main {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .mm-sidebar {
+        flex: 0 0 201px;
+        width: 201px;
+        padding: 0 5px 0 0;
+        background: #ffffff;
+        border-right: 1px solid #cccccc;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .mm-sidebar-title {
+        flex: 0 0 auto;
+        margin: 0 0 0 8px;
+        padding: 3px 0 2px;
+        max-width: 179px;
+        border-bottom: 1px solid #363636;
+        background: #ffffff;
+        color: #333333;
+        font-size: 13.8px;
+        font-weight: 500;
+        line-height: 18px;
+    }
+
+    .mm-sidebar-scroll {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+
+    .mm-category-list {
+        list-style: none;
+        margin: 0;
+        padding: 8px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .mm-category-list li {
+        flex: 1 0 auto;
+        display: flex;
+    }
+
+    .mm-category-list a {
+        flex: 1 1 auto;
+        display: block;
+        margin-left: 4px;
+        padding: 4px 0 2px;
+        border-left: 4px solid #ffffff;
+        border-radius: 0;
+        color: #555555;
+        font-size: 10.5px;
+        line-height: 1.3;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .mm-category-list a:hover {
+        background-color: #ffffb5;
+        text-decoration: underline;
+    }
+
+    .mm-category-list a:focus-visible {
+        background-color: #ffffb5;
+        outline: 1px solid #4499dd;
+        outline-offset: -1px;
+    }
+
+    .mm-category-list a.active {
+        background-color: #ffe600;
+        color: #000000;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 700px) {
+        body > .container > main {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .mm-sidebar {
+            flex: 0 0 auto;
+            width: 100%;
+            border-right: 0;
+            border-bottom: 1px solid #cccccc;
+        }
+
+        .mm-sidebar-title {
+            max-width: none;
+            margin-right: 8px;
+        }
+
+        .store-main {
+            padding: 18px 16px 24px;
+        }
+    }
+</style>
+
+<aside class="mm-sidebar" id="mm-sidebar" aria-label="Categories">
+    <h3 class="mm-sidebar-title">Choose a Category</h3>
+
+    <div class="mm-sidebar-scroll">
+        <ul class="mm-category-list">
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <a class="@(category.Id == Model.ActiveId ? "active" : null)" asp-controller="Category" asp-action="Details" asp-route-id="@category.Id">@category.Name</a>
+                </li>
+            }
+        </ul>
+    </div>
+</aside>

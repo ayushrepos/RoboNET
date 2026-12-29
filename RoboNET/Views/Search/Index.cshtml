@@ -1,0 +1,37 @@
+@model SearchViewModel
+@{
+    ViewData["Title"] = string.IsNullOrEmpty(Model.Query) ? "All Products" : $"Search: {Model.Query}";
+}
+
+@await Html.PartialAsync("_CategorySidebar", new CategorySidebarViewModel { Categories = Model.Categories })
+@await Html.PartialAsync("_StoreStyles")
+
+<section class="store-main">
+    @if (string.IsNullOrEmpty(Model.Query))
+    {
+        <h1 class="page-heading">All Products</h1>
+        <p class="page-sub">Browse everything we stock, or use the search box above to narrow it down.</p>
+    }
+    else
+    {
+        <h1 class="page-heading">Search Results</h1>
+        <p class="page-sub">@Model.Products.Count @(Model.Products.Count == 1 ? "result" : "results") for &ldquo;<strong>@Model.Query</strong>&rdquo;</p>
+    }
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty-state">
+            No products matched your search. Try a different part name or SKU, or
+            <a asp-controller="Category" asp-action="Index">browse all categories</a>.
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var product in Model.Products)
+            {
+                @await Html.PartialAsync("_ProductCard", product)
+            }
+        </div>
+    }
+</section>

@@ -1,43 +1,46 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MySqlConnector;
-using RoboNET.Models;
+using RoboNET.Data;
 using RoboNET.Models;
 
 namespace RoboNET.Controllers
 {
     public class CategoryController : Controller
     {
-        private readonly string _connectionString;
+        private readonly StoreRepository _store;
 
-        public CategoryController(IConfiguration configuration)
+        public CategoryController(StoreRepository store)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection");
+            _store = store;
         }
 
         public async Task<IActionResult> Index()
         {
-            var categories = new List<Category>();
-
-            using (var connection = new MySqlConnection(_connectionString))
+            var model = new CategoryIndexViewModel
             {
-                await connection.OpenAsync();
-                string sql = "SELECT Id, Name FROM Category";
+                Categories = await _store.GetCategoriesAsync(),
+                CategoryCounts = await _store.GetCategoryCountsAsync()
+            };
 
-                using (var command = new MySqlCommand(sql, connection))
-                using (var reader = await command.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        categories.Add(new Category
-                        {
-                            Id = reader.GetInt32(0),
-                            Name = reader.GetString(1)
-                        });
-                    }
-                }
+            return View(model);
+        }
+
+        [HttpGet("/Category/{id:int}")]
+        public async Task<IActionResult> Details(int id)
+        {
+            var category = await _store.GetCategoryAsync(id);
+            if (category == null)
+            {
+                return NotFound();
             }
 
-            return View(categories);
+            var model = new CategoryDetailsViewModel
+            {
+                Categories = await _store.GetCategoriesAsync(),
+                Category = category,
+                Products = await _store.GetProductsByCategoryAsync(id)
+            };
+
+            return View(model);
         }
     }
 }

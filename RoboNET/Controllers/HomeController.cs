@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using RoboNET.Data;
 using RoboNET.Models;
 using System.Diagnostics;
 
@@ -6,9 +7,23 @@ namespace RoboNET.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly StoreRepository _store;
+
+        public HomeController(StoreRepository store)
         {
-            return View();
+            _store = store;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var model = new HomeViewModel
+            {
+                Categories = await _store.GetCategoriesAsync(),
+                CategoryCounts = await _store.GetCategoryCountsAsync(),
+                FeaturedProducts = await _store.GetFeaturedProductsAsync(10)
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()

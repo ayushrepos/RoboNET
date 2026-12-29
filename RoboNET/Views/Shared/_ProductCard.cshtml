@@ -1,0 +1,17 @@
+@model Product
+
+<article class="product-card">
+    <a class="product-thumb" asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 2.5 4 7v10l8 4.5 8-4.5V7l-8-4.5Z" />
+            <path d="M4 7l8 4.5L20 7M12 11.5V21" />
+        </svg>
+    </a>
+
+    <div class="product-body">
+        <a class="product-name" asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        <div class="product-sku">@Model.Sku</div>
+        <div class="product-price">@Model.PriceText</div>
+        <div class="product-stock @(Model.Stock > 0 ? "in" : "out")">@(Model.Stock > 0 ? "In stock" : "Out of stock")</div>
+    </div>
+</article>

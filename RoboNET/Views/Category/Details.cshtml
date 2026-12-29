@@ -1,0 +1,30 @@
+@model CategoryDetailsViewModel
+@{
+    ViewData["Title"] = Model.Category.Name;
+}
+
+@await Html.PartialAsync("_CategorySidebar", new CategorySidebarViewModel { Categories = Model.Categories, ActiveId = Model.Category.Id })
+@await Html.PartialAsync("_StoreStyles")
+
+<section class="store-main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Home</a><span>/</span><a asp-controller="Category" asp-action="Index">Categories</a><span>/</span>@Model.Category.Name
+    </nav>
+
+    <h1 class="page-heading">@Model.Category.Name</h1>
+    <p class="page-sub">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products") in this category</p>
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty-state">No products in this category yet.</div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var product in Model.Products)
+            {
+                @await Html.PartialAsync("_ProductCard", product)
+            }
+        </div>
+    }
+</section>

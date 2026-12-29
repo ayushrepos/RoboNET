@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var cartCount = Cart.GetCount(Context.Session);
+    var searchQuery = Context.Request.Query["q"].ToString();
+
+    // The "Our Services" strip appears only on the home page.
+    var routeController = Context.Request.RouteValues["controller"]?.ToString();
+    var routeAction = Context.Request.RouteValues["action"]?.ToString();
+    var showServices = string.Equals(routeController, "Home", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(routeAction, "Index", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -57,6 +67,141 @@
             height: 13px;
         }
 
+        /* McMaster-style navbar */
+        .site-navbar {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e2e2;
+            background: #ffffff;
+        }
+
+        .site-nav-inner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .site-navbar .navbar-brand {
+            margin: 0;
+            padding: 0;
+            color: #1c1c1c;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .site-navbar .navbar-brand:hover,
+        .site-navbar .navbar-brand:focus-visible {
+            color: #146eb4;
+        }
+
+        .site-navbar .navbar-collapse {
+            align-items: center;
+            gap: 18px;
+        }
+
+        .site-search {
+            display: flex;
+            flex: 1 1 auto;
+            max-width: 680px;
+        }
+
+        .site-search input {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 36px;
+            padding: 4px 10px;
+            border: 1px solid #c9c9c9;
+            border-right: 0;
+            border-radius: 0;
+            background: #ffffff;
+            color: #222222;
+            font-size: 14px;
+        }
+
+        .site-search input:focus {
+            border-color: #4499dd;
+            outline: 2px solid #4499dd;
+            outline-offset: -1px;
+        }
+
+        .site-search button {
+            height: 36px;
+            padding: 0 18px;
+            border: 1px solid #3c773c;
+            border-radius: 0;
+            background: #3c773c;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .site-search button:hover {
+            border-color: #2f6b3a;
+            background: #2f6b3a;
+        }
+
+        .site-nav-links {
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .site-nav-links .nav-link {
+            padding: 8px 10px;
+            color: #333333;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .site-nav-links .nav-link:hover,
+        .site-nav-links .nav-link:focus-visible {
+            color: #146eb4;
+            text-decoration: underline;
+        }
+
+        .cart-badge {
+            display: inline-block;
+            min-width: 18px;
+            margin-left: 3px;
+            padding: 0 5px;
+            background: #3c773c;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+            vertical-align: 1px;
+        }
+
+        @@media (max-width: 767.98px) {
+            .site-nav-inner {
+                flex-wrap: wrap;
+                padding: 0 12px;
+            }
+
+            .site-navbar .navbar-collapse {
+                flex-basis: 100%;
+                align-items: stretch;
+                gap: 0;
+                margin-top: 10px;
+            }
+
+            .site-search {
+                width: 100%;
+                max-width: none;
+                margin-bottom: 8px;
+            }
+
+            .site-nav-links {
+                margin-left: 0;
+                padding-bottom: 4px;
+            }
+        }
+
         /* Keep the footer at the bottom of the page */
         body {
             margin-bottom: 0;
@@ -67,7 +212,7 @@
             background: #ffffff;
         }
 
-        /* McMaster-style "Our Services" strip, shown in the footer on every page */
+        /* McMaster-style "Our Services" strip, shown in the footer on the home page only */
         .robo-services {
             padding: 14px 20px 18px;
             background: #ffffff;
@@ -156,20 +301,32 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="mb-3">
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-md navbar-light site-navbar">
+            <div class="container-fluid site-nav-inner">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RoboNET</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse" id="siteNav">
+                    <form class="site-search" asp-area="" asp-controller="Search" asp-action="Index" method="get" role="search">
+                        <input type="search" name="q" value="@searchQuery" placeholder="Search products, SKUs, or categories" aria-label="Search products" />
+                        <button type="submit">Search</button>
+                    </form>
+                    <ul class="navbar-nav site-nav-links">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Category" asp-action="Index">Categories</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Cart" asp-action="Index">
+                                Order
+                                @if (cartCount > 0)
+                                {
+                                    <span class="cart-badge">@cartCount</span>
+                                }
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
                 </div>
@@ -191,6 +348,8 @@
         </main>
     </div>
 
+    @if (showServices)
+    {
     <footer class="site-footer">
         <section class="robo-services" aria-labelledby="robo-services-title">
             <h2 id="robo-services-title">Our Services</h2>
@@ -240,6 +399,7 @@
             </div>
         </section>
     </footer>
+    }
     <script>
         (() => {
             const banner = document.getElementById('promo-banner');

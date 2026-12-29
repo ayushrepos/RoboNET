@@ -1,0 +1,188 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+@await Html.PartialAsync("_CategorySidebar", new CategorySidebarViewModel { Categories = Model.Categories, ActiveId = Model.Product.CategoryId })
+@await Html.PartialAsync("_StoreStyles")
+
+<style>
+    .product-page {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0 24px 28px;
+    }
+
+    .product-detail {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        margin: 0 0 26px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #d9d9d9;
+    }
+
+    .product-detail-thumb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 220px;
+        border: 1px solid #d9d9d9;
+        background: #f4f4f4;
+        color: #9a9a9a;
+    }
+
+    .product-detail-thumb svg {
+        width: 84px;
+        height: 84px;
+    }
+
+    .product-detail h1 {
+        margin: 0 0 4px;
+        color: #1c1c1c;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .product-detail .sku {
+        color: #777777;
+        font-size: 12.5px;
+    }
+
+    .product-detail .price {
+        margin: 10px 0 4px;
+        color: #1c1c1c;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .product-detail .stock {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .product-detail .desc {
+        max-width: 640px;
+        margin: 0 0 14px;
+        color: #333333;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .add-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 14px;
+    }
+
+    .add-form label {
+        color: #333333;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .add-form input[type="number"] {
+        width: 72px;
+    }
+
+    .meta-list {
+        max-width: 640px;
+        margin: 0;
+        padding: 10px 0 0;
+        border-top: 1px solid #e3e3e3;
+        list-style: none;
+        color: #555555;
+        font-size: 12.5px;
+        line-height: 1.7;
+    }
+
+    .meta-list a {
+        color: #146eb4;
+        text-decoration: none;
+    }
+
+    .meta-list a:hover {
+        text-decoration: underline;
+    }
+
+    .related h2 {
+        margin: 0 0 10px;
+        color: #1c1c1c;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 760px) {
+        .product-page {
+            padding: 18px 16px 24px;
+        }
+
+        .product-detail {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .product-detail-thumb {
+            min-height: 180px;
+        }
+    }
+</style>
+
+<div class="product-page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Home</a><span>/</span>
+        <a asp-controller="Category" asp-action="Index">Categories</a><span>/</span>
+        <a asp-controller="Category" asp-action="Details" asp-route-id="@Model.Product.CategoryId">@Model.Product.CategoryName</a><span>/</span>
+        @Model.Product.Name
+    </nav>
+
+    <div class="product-detail">
+        <div class="product-detail-thumb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 2.5 4 7v10l8 4.5 8-4.5V7l-8-4.5Z" />
+                <path d="M4 7l8 4.5L20 7M12 11.5V21" />
+            </svg>
+        </div>
+
+        <div class="product-info">
+            <h1>@Model.Product.Name</h1>
+            <div class="sku">SKU @Model.Product.Sku</div>
+            <div class="price">@Model.Product.PriceText</div>
+            <div class="stock product-stock @(Model.Product.Stock > 0 ? "in" : "out")">
+                @(Model.Product.Stock > 0 ? $"In stock ({Model.Product.Stock} available)" : "Out of stock")
+            </div>
+            <p class="desc">@Model.Product.Description</p>
+
+            <form class="add-form" asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Product.Id" />
+                <label for="quantity">Quantity</label>
+                <input id="quantity" class="mm-input" type="number" name="quantity" value="1" min="1" max="@Math.Max(1, Model.Product.Stock)" />
+                <button type="submit" class="mm-btn" disabled="@(Model.Product.Stock <= 0)">Add to Order</button>
+            </form>
+
+            <ul class="meta-list">
+                <li>Category: <a asp-controller="Category" asp-action="Details" asp-route-id="@Model.Product.CategoryId">@Model.Product.CategoryName</a></li>
+                <li>Ships from stock at standard rates</li>
+                <li>Need help? Call or email us with SKU @Model.Product.Sku</li>
+            </ul>
+        </div>
+    </div>
+
+    @if (Model.RelatedProducts.Count > 0)
+    {
+        <section class="related">
+            <h2>More in @Model.Product.CategoryName</h2>
+            <div class="product-grid">
+                @foreach (var product in Model.RelatedProducts)
+                {
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+        </section>
+    }
+</div>

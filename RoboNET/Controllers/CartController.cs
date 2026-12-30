@@ -42,10 +42,10 @@ namespace RoboNET.Controllers
         public async Task<IActionResult> Add(int productId, int quantity = 1)
         {
             var product = await _store.GetProductAsync(productId);
-            if (product != null)
+            if (product != null && product.Stock > 0)
             {
-                var maxQuantity = Math.Max(1, product.Stock);
-                Cart.Add(HttpContext.Session, productId, Math.Clamp(quantity, 1, maxQuantity));
+                Cart.Add(HttpContext.Session, productId, Math.Clamp(quantity, 1, product.Stock));
+                CheckoutSession.ClearOtp(HttpContext.Session);
             }
 
             return RedirectToAction(nameof(Index));
@@ -53,9 +53,19 @@ namespace RoboNET.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Update(int productId, int quantity)
+        public async Task<IActionResult> Update(int productId, int quantity)
         {
-            Cart.SetQuantity(HttpContext.Session, productId, quantity);
+            var product = await _store.GetProductAsync(productId);
+            if (product == null)
+            {
+                Cart.Remove(HttpContext.Session, productId);
+            }
+            else
+            {
+                Cart.SetQuantity(HttpContext.Session, productId, Math.Clamp(quantity, 0, Math.Max(0, product.Stock)));
+            }
+
+            CheckoutSession.ClearOtp(HttpContext.Session);
             return RedirectToAction(nameof(Index));
         }
 
@@ -64,6 +74,7 @@ namespace RoboNET.Controllers
         public IActionResult Remove(int productId)
         {
             Cart.Remove(HttpContext.Session, productId);
+            CheckoutSession.ClearOtp(HttpContext.Session);
             return RedirectToAction(nameof(Index));
         }
 
@@ -71,18 +82,13 @@ namespace RoboNET.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult PlaceOrder()
         {
+            CheckoutSession.ClearOtp(HttpContext.Session);
             if (Cart.Get(HttpContext.Session).Count > 0)
             {
-                Cart.Clear(HttpContext.Session);
-                return RedirectToAction(nameof(Confirmed));
+                return RedirectToAction("Index", "Checkout");
             }
 
             return RedirectToAction(nameof(Index));
-        }
-
-        public IActionResult Confirmed()
-        {
-            return View();
         }
     }
 }

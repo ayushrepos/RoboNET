@@ -1,0 +1,145 @@
+@model AdminOrderListViewModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+@await Html.PartialAsync("_AdminSidebar", "orders")
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AdminStyles")
+
+<style>
+    .orders-table {
+        min-width: 1040px;
+    }
+
+    .orders-table td {
+        vertical-align: top;
+    }
+
+    .order-number {
+        color: #1c1c1c;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .order-badge {
+        margin-top: 5px;
+    }
+
+    .order-customer strong {
+        display: block;
+        color: #1c1c1c;
+    }
+
+    .order-contact {
+        display: block;
+        color: #555555;
+        font-size: 12.5px;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+
+    .order-address {
+        color: #555555;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .order-line {
+        margin: 0 0 5px;
+        color: #333333;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .order-line:last-child {
+        margin-bottom: 0;
+    }
+
+    .order-line .qty {
+        color: #555555;
+    }
+
+    .order-line .price {
+        margin-left: 4px;
+        color: #777777;
+        white-space: nowrap;
+    }
+</style>
+
+<div class="admin-main">
+    <div class="admin-header">
+        <div>
+            <h1 class="page-heading">Orders</h1>
+            <p class="page-sub">@Model.Orders.Count @(Model.Orders.Count == 1 ? "order" : "orders") placed through checkout</p>
+        </div>
+    </div>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="empty-state">No orders yet. Orders placed through checkout will appear here.</div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table orders-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Placed</th>
+                        <th>Customer</th>
+                        <th>Delivery address</th>
+                        <th>Items</th>
+                        <th class="num">Total</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>
+                                <span class="order-number">@order.OrderNumber</span>
+                                <div class="order-badge"><span class="admin-badge">@order.Status</span></div>
+                            </td>
+                            <td>
+                                @order.CreatedAt.ToString("dd MMM yyyy")
+                                <span class="table-sub">@order.CreatedAt.ToString("h:mm tt")</span>
+                            </td>
+                            <td class="order-customer">
+                                <strong>@order.CustomerName</strong>
+                                <span class="order-contact">@order.Email</span>
+                                <span class="order-contact">@order.Phone</span>
+                                @if (order.PhoneVerified)
+                                {
+                                    <div class="order-badge"><span class="admin-badge featured">Phone verified</span></div>
+                                }
+                            </td>
+                            <td>
+                                <div class="order-address">
+                                    @order.AddressLine1<br />
+                                    @if (!string.IsNullOrWhiteSpace(order.AddressLine2))
+                                    {
+                                        @order.AddressLine2<br />
+                                    }
+                                    @order.City, @order.State @order.PostalCode
+                                </div>
+                            </td>
+                            <td>
+                                @foreach (var item in order.Items)
+                                {
+                                    <div class="order-line">
+                                        <span class="qty">@item.Quantity &times;</span> @item.ProductName
+                                        <span class="price">@item.LineTotalText</span>
+                                    </div>
+                                }
+                            </td>
+                            <td class="num">@order.TotalText</td>
+                            <td>@order.PaymentMethod</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -12,6 +12,7 @@ namespace RoboNET.Models
         public decimal Price { get; set; }
         public string Description { get; set; } = string.Empty;
         public int Stock { get; set; }
+        public bool Featured { get; set; }
 
         public string PriceText => "$" + Price.ToString("0.00", CultureInfo.InvariantCulture);
     }

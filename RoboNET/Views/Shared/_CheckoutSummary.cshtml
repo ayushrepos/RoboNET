@@ -1,0 +1,27 @@
+@model List<CartItem>
+@{
+    var total = Model.Sum(item => item.LineTotal);
+}
+
+<section class="checkout-panel checkout-summary" aria-label="Order summary">
+    <h2 class="checkout-panel-head">Order summary</h2>
+    <div class="checkout-panel-body">
+        <ul class="checkout-items">
+            @foreach (var item in Model)
+            {
+                <li>
+                    <span class="ci-name">@item.Product.Name <span class="ci-qty">&times; @item.Quantity</span></span>
+                    <span class="ci-price">@("$" + item.LineTotal.ToString("0.00", CultureInfo.InvariantCulture))</span>
+                </li>
+            }
+        </ul>
+        <div class="checkout-total-row">
+            <span>Total</span>
+            <span>@("$" + total.ToString("0.00", CultureInfo.InvariantCulture))</span>
+        </div>
+        <div class="checkout-cod">
+            <strong>Payment:</strong> Cash on Delivery only.<br />
+            Pay in cash when your order is delivered.
+        </div>
+    </div>
+</section>

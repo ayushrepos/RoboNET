@@ -1,0 +1,112 @@
+@model AdminProductListViewModel
+@{
+    ViewData["Title"] = "Manage Products";
+    var hasFilter = !string.IsNullOrEmpty(Model.Query) || Model.CategoryId.HasValue;
+    var count = Model.Products.Count;
+}
+
+@await Html.PartialAsync("_AdminSidebar", "products")
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AdminStyles")
+
+<div class="admin-main">
+    @await Html.PartialAsync("_AdminFlash")
+
+    <div class="admin-header">
+        <div>
+            <h1 class="page-heading">Products</h1>
+            <p class="page-sub">@count @(count == 1 ? "product" : "products") @(hasFilter ? (count == 1 ? "matches" : "match") + " the current filters" : "in the catalog")</p>
+        </div>
+        <div class="admin-actions">
+            <a class="mm-btn" asp-action="NewProduct">Add Product</a>
+        </div>
+    </div>
+
+    <form class="admin-filters" asp-action="Products" method="get" role="search">
+        <div class="form-field admin-filter-search">
+            <label for="product-search">Search</label>
+            <input id="product-search" class="mm-input" type="search" name="q" value="@Model.Query" placeholder="Name, SKU, or description" />
+        </div>
+        <div class="form-field">
+            <label for="product-category">Category</label>
+            <select id="product-category" name="categoryId" class="mm-input">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                }
+            </select>
+        </div>
+        <div class="admin-filter-actions">
+            <button type="submit" class="mm-btn">Filter</button>
+            @if (hasFilter)
+            {
+                <a class="mm-btn mm-btn-light" asp-action="Products">Reset</a>
+            }
+        </div>
+    </form>
+
+    @if (count == 0)
+    {
+        <div class="empty-state">
+            No products found.
+            @if (hasFilter)
+            {
+                <text>Try clearing the filters or</text>
+            }
+            <a asp-action="NewProduct">add a new product</a>.
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th class="num">Price</th>
+                        <th class="num">Stock</th>
+                        <th>Featured</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td>
+                                <a class="table-name" asp-action="EditProduct" asp-route-id="@product.Id">@product.Name</a>
+                                <span class="table-sub">@product.Sku &middot; #@product.Id</span>
+                            </td>
+                            <td>@product.CategoryName</td>
+                            <td class="num">@product.PriceText</td>
+                            <td class="num">
+                                <span class="@(product.Stock == 0 ? "stock-out" : product.Stock <= 5 ? "stock-low" : "stock-in")">@product.Stock</span>
+                            </td>
+                            <td>
+                                @if (product.Featured)
+                                {
+                                    <span class="admin-badge featured">Featured</span>
+                                }
+                                else
+                                {
+                                    <span class="muted">&mdash;</span>
+                                }
+                            </td>
+                            <td class="col-actions">
+                                <div class="table-actions">
+                                    <a class="table-link" asp-action="EditProduct" asp-route-id="@product.Id">Edit</a>
+                                    <a class="table-link" asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" target="_blank" rel="noopener">View</a>
+                                    <form asp-action="DeleteProduct" asp-route-id="@product.Id" method="post" onsubmit="return confirm('Delete this product? This cannot be undone.');">
+                                        <button type="submit" class="table-link danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

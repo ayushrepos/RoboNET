@@ -1,0 +1,73 @@
+@model AdminCategoryListViewModel
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+@await Html.PartialAsync("_AdminSidebar", "categories")
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AdminStyles")
+
+<div class="admin-main">
+    @await Html.PartialAsync("_AdminFlash")
+
+    <div class="admin-header">
+        <div>
+            <h1 class="page-heading">Categories</h1>
+            <p class="page-sub">@Model.Categories.Count @(Model.Categories.Count == 1 ? "category" : "categories") organizing the catalog</p>
+        </div>
+        <div class="admin-actions">
+            <a class="mm-btn" asp-action="NewCategory">Add Category</a>
+        </div>
+    </div>
+
+    @if (Model.Categories.Count == 0)
+    {
+        <div class="empty-state">No categories yet. <a asp-action="NewCategory">Add the first category</a>.</div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th class="num">Products</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model.Categories)
+                    {
+                        var productCount = Model.ProductCounts.TryGetValue(category.Id, out var value) ? value : 0;
+                        <tr>
+                            <td>
+                                <a class="table-name" asp-action="EditCategory" asp-route-id="@category.Id">@category.Name</a>
+                                <span class="table-sub">#@category.Id</span>
+                            </td>
+                            <td class="num">
+                                <a class="admin-category-count" asp-action="Products" asp-route-categoryId="@category.Id">@productCount</a>
+                            </td>
+                            <td class="col-actions">
+                                <div class="table-actions">
+                                    <a class="table-link" asp-action="EditCategory" asp-route-id="@category.Id">Edit</a>
+                                    <a class="table-link" asp-controller="Category" asp-action="Details" asp-route-id="@category.Id" target="_blank" rel="noopener">View</a>
+                                    @if (productCount == 0)
+                                    {
+                                        <form asp-action="DeleteCategory" asp-route-id="@category.Id" method="post" onsubmit="return confirm('Delete this category? This cannot be undone.');">
+                                            <button type="submit" class="table-link danger">Delete</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="table-link danger disabled" aria-disabled="true" title="Move or delete its products before deleting this category">Delete</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="admin-table-note">Categories with products cannot be deleted. Move or delete their products first.</p>
+    }
+</div>

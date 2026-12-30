@@ -1,0 +1,75 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_CheckoutStyles")
+
+<div class="checkout-page">
+    <h1 class="page-heading">Order placed</h1>
+    <p class="page-sub">Thank you, @Model.CustomerName. Your order has been received.</p>
+
+    <div class="checkout-grid">
+        <section class="checkout-panel">
+            <h2 class="checkout-panel-head">Order @Model.OrderNumber</h2>
+            <div class="checkout-panel-body">
+                <dl class="confirm-details">
+                    <dt>Payment</dt>
+                    <dd>Cash on Delivery</dd>
+                    <dt>Total</dt>
+                    <dd>@Model.TotalText</dd>
+                    <dt>Status</dt>
+                    <dd>@Model.Status</dd>
+                    <dt>Placed on</dt>
+                    <dd>@Model.CreatedAt.ToString("dd MMM yyyy, h:mm tt")</dd>
+                </dl>
+
+                <div class="checkout-cod">
+                    <strong>Pay on delivery:</strong> Please keep @Model.TotalText in cash ready for the courier.
+                </div>
+
+                <h3 class="confirm-subhead">Delivery address</h3>
+                <p class="confirm-address">
+                    @Model.CustomerName<br />
+                    @Model.AddressLine1<br />
+                    @if (!string.IsNullOrWhiteSpace(Model.AddressLine2))
+                    {
+                        @Model.AddressLine2<br />
+                    }
+                    @Model.City, @Model.State @Model.PostalCode<br />
+                    Phone: @Model.Phone (verified)<br />
+                    Email: @Model.Email
+                </p>
+
+                <div class="checkout-actions">
+                    <a class="mm-btn" asp-controller="Category" asp-action="Index">Continue Shopping</a>
+                </div>
+            </div>
+        </section>
+
+        <aside class="checkout-summary-wrap">
+            <section class="checkout-panel checkout-summary" aria-label="Items in this order">
+                <h2 class="checkout-panel-head">Items in this order</h2>
+                <div class="checkout-panel-body">
+                    <ul class="checkout-items">
+                        @foreach (var item in Model.Items)
+                        {
+                            <li>
+                                <span class="ci-name">@item.ProductName <span class="ci-qty">&times; @item.Quantity</span></span>
+                                <span class="ci-price">@item.LineTotalText</span>
+                            </li>
+                        }
+                    </ul>
+                    <div class="checkout-total-row">
+                        <span>Total</span>
+                        <span>@Model.TotalText</span>
+                    </div>
+                    <div class="checkout-cod">
+                        <strong>Payment method:</strong> Cash on Delivery only.
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

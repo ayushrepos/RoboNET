@@ -1,0 +1,52 @@
+@model CategoryFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Category" : "Add Category";
+}
+
+@await Html.PartialAsync("_AdminSidebar", "categories")
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AdminStyles")
+
+<div class="admin-main">
+    @await Html.PartialAsync("_AdminFlash")
+
+    <div class="admin-header">
+        <div>
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a asp-action="Index">Admin</a><span>/</span><a asp-action="Categories">Categories</a><span>/</span>@(isEdit ? "Edit" : "Add")
+            </nav>
+            <h1 class="page-heading">@(isEdit ? "Edit Category" : "Add Category")</h1>
+            <p class="page-sub">@(isEdit ? "Rename this category. Its products stay connected." : "Create a new category for organizing products.")</p>
+        </div>
+    </div>
+
+    <form class="admin-form-card narrow" asp-action="@(isEdit ? "EditCategory" : "NewCategory")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-field">
+            <label asp-for="Name">Category name</label>
+            <input asp-for="Name" class="mm-input" maxlength="100" autofocus />
+            <span asp-validation-for="Name" class="field-error"></span>
+            @if (isEdit)
+            {
+                <span class="hint">
+                    @Model.ProductCount @(Model.ProductCount == 1 ? "product" : "products") in this category.@(Model.ProductCount > 0 ? " Move or delete them before deleting the category." : "")
+                </span>
+            }
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="mm-btn">@(isEdit ? "Save Changes" : "Create Category")</button>
+            <a class="mm-btn mm-btn-light" asp-action="Categories">Cancel</a>
+            @if (isEdit)
+            {
+                <span class="admin-form-meta">Category #@Model.Id</span>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

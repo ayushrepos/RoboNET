@@ -1,0 +1,138 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var stats = Model.Stats;
+}
+
+@await Html.PartialAsync("_AdminSidebar", "dashboard")
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AdminStyles")
+
+<div class="admin-main">
+    @await Html.PartialAsync("_AdminFlash")
+
+    <div class="admin-header">
+        <div>
+            <h1 class="page-heading">Dashboard</h1>
+            <p class="page-sub">Store overview and catalog management.</p>
+        </div>
+        <div class="admin-actions">
+            <a class="mm-btn mm-btn-light" asp-action="NewCategory">Add Category</a>
+            <a class="mm-btn" asp-action="NewProduct">Add Product</a>
+        </div>
+    </div>
+
+    <div class="admin-stats">
+        <div class="admin-stat">
+            <div class="admin-stat-label">Products</div>
+            <div class="admin-stat-value">@stats.TotalProducts</div>
+            <div class="admin-stat-sub">@stats.FeaturedCount flagged as featured</div>
+        </div>
+        <div class="admin-stat">
+            <div class="admin-stat-label">Categories</div>
+            <div class="admin-stat-value">@Model.Categories.Count</div>
+            <div class="admin-stat-sub">Organizing the catalog</div>
+        </div>
+        <div class="admin-stat @(stats.OutOfStockCount > 0 ? "danger" : null)">
+            <div class="admin-stat-label">Out of Stock</div>
+            <div class="admin-stat-value">@stats.OutOfStockCount</div>
+            <div class="admin-stat-sub">@(stats.OutOfStockCount > 0 ? "Need restocking" : "Everything is in stock")</div>
+        </div>
+        <div class="admin-stat @(stats.LowStockCount > 0 ? "warn" : null)">
+            <div class="admin-stat-label">Low Stock</div>
+            <div class="admin-stat-value">@stats.LowStockCount</div>
+            <div class="admin-stat-sub">5 or fewer units left</div>
+        </div>
+        <div class="admin-stat">
+            <div class="admin-stat-label">Units in Stock</div>
+            <div class="admin-stat-value">@stats.TotalStock</div>
+            <div class="admin-stat-sub">Across all products</div>
+        </div>
+    </div>
+
+    <div class="admin-dash-grid">
+        <section class="admin-panel" aria-labelledby="low-stock-title">
+            <div class="admin-panel-head">
+                <h2 id="low-stock-title">Low Stock &amp; Out of Stock</h2>
+                <a asp-action="Products">View all products</a>
+            </div>
+
+            @if (Model.LowStockProducts.Count == 0)
+            {
+                <div class="empty-state">All products have healthy stock levels.</div>
+            }
+            else
+            {
+                <div class="admin-table-wrap">
+                    <table class="admin-table compact">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th class="num">Stock</th>
+                                <th class="col-actions"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.LowStockProducts)
+                            {
+                                <tr>
+                                    <td>
+                                        <a class="table-name" asp-action="EditProduct" asp-route-id="@product.Id">@product.Name</a>
+                                        <span class="table-sub">@product.Sku &middot; @product.PriceText</span>
+                                    </td>
+                                    <td>@product.CategoryName</td>
+                                    <td class="num">
+                                        <span class="@(product.Stock == 0 ? "stock-out" : "stock-low")">@product.Stock</span>
+                                    </td>
+                                    <td class="col-actions">
+                                        <a class="table-link" asp-action="EditProduct" asp-route-id="@product.Id">Edit</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="admin-panel" aria-labelledby="category-breakdown-title">
+            <div class="admin-panel-head">
+                <h2 id="category-breakdown-title">Catalog by Category</h2>
+                <a asp-action="Categories">Manage categories</a>
+            </div>
+
+            @if (Model.Categories.Count == 0)
+            {
+                <div class="empty-state">No categories yet. <a asp-action="NewCategory">Add the first one</a>.</div>
+            }
+            else
+            {
+                <div class="admin-table-wrap">
+                    <table class="admin-table compact">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="num">Products</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model.Categories)
+                            {
+                                var count = Model.CategoryCounts.TryGetValue(category.Id, out var value) ? value : 0;
+                                <tr>
+                                    <td>
+                                        <a class="table-name" asp-action="Products" asp-route-categoryId="@category.Id">@category.Name</a>
+                                    </td>
+                                    <td class="num">
+                                        <a class="admin-category-count" asp-action="Products" asp-route-categoryId="@category.Id">@count</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,142 @@
+@model PhoneOtpViewModel
+@{
+    ViewData["Title"] = "Verify Phone";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_CheckoutStyles")
+
+<div class="checkout-page">
+    <h1 class="page-heading">Verify your phone</h1>
+    <p class="page-sub">We need to confirm your phone number before placing your Cash on Delivery order.</p>
+
+    <ol class="checkout-steps">
+        <li class="done"><span class="step-num">1</span>Delivery details</li>
+        <li class="active"><span class="step-num">2</span>Phone verification</li>
+        <li><span class="step-num">3</span>Order confirmation</li>
+    </ol>
+
+    @if (TempData["CheckoutMessage"] is string message)
+    {
+        <div class="checkout-flash" role="status">@message</div>
+    }
+    @if (TempData["CheckoutError"] is string error)
+    {
+        <div class="checkout-flash error" role="alert">@error</div>
+    }
+
+    <div class="checkout-grid">
+        <section class="checkout-panel">
+            <h2 class="checkout-panel-head">@(Model.OtpLocked ? "Verification code locked" : Model.OtpExpired ? "Verification code expired" : Model.OtpSent ? "Enter the code sent to your phone" : "Confirm your phone number")</h2>
+            <div class="checkout-panel-body">
+                <div class="checkout-details-line">
+                    <strong>Delivering to:</strong>
+                    @Model.Details.FullName, @Model.Details.AddressLine1@(string.IsNullOrWhiteSpace(Model.Details.AddressLine2) ? "" : ", " + Model.Details.AddressLine2),
+                    @Model.Details.City, @Model.Details.State @Model.Details.PostalCode
+                </div>
+
+                @if (!Model.OtpSent)
+                {
+                    <form asp-controller="Checkout" asp-action="SendOtp" method="post">
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <div class="checkout-field">
+                            <label asp-for="Phone">Mobile number</label>
+                            <input asp-for="Phone" class="mm-input" type="tel" autocomplete="tel" placeholder="+91 98765 43210" />
+                            <span class="hint">We'll send a 6-digit verification code to this number by SMS. Include your country code if you are outside India.</span>
+                            <span asp-validation-for="Phone" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-cod">
+                            <strong>Payment:</strong> Cash on Delivery only. Pay in cash when your order arrives.
+                        </div>
+
+                        <div class="checkout-actions">
+                            <button type="submit" class="mm-btn">Send OTP</button>
+                            <a class="checkout-link" asp-controller="Checkout" asp-action="Index">Edit delivery details</a>
+                            <a class="checkout-link" asp-controller="Cart" asp-action="Index">Back to order</a>
+                        </div>
+                    </form>
+                }
+                else if (Model.OtpLocked)
+                {
+                    <p class="checkout-sent-text">Too many incorrect attempts were made for the code sent to <strong>@Model.MaskedPhone</strong>. Request a new code to continue.</p>
+
+                    <div class="checkout-cod">
+                        <strong>Payment:</strong> Cash on Delivery only. Pay in cash when your order arrives.
+                    </div>
+                }
+                else if (Model.OtpExpired)
+                {
+                    <p class="checkout-sent-text">The code sent to <strong>@Model.MaskedPhone</strong> has expired. Request a new code to continue.</p>
+
+                    <div class="checkout-cod">
+                        <strong>Payment:</strong> Cash on Delivery only. Pay in cash when your order arrives.
+                    </div>
+                }
+                else
+                {
+                    <form asp-controller="Checkout" asp-action="Confirm" method="post">
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <p class="checkout-sent-text">We sent a 6-digit code to <strong>@Model.MaskedPhone</strong>. It expires in 5 minutes.</p>
+
+                        @if (Model.DevOtpCode != null)
+                        {
+                            <div class="checkout-dev-note">
+                                SMS is not configured on this server. For local testing, use code <strong>@Model.DevOtpCode</strong>.
+                            </div>
+                        }
+
+                        <div class="checkout-field">
+                            <label asp-for="Otp">6-digit code</label>
+                            <input asp-for="Otp" class="mm-input checkout-otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+                            <span asp-validation-for="Otp" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-cod">
+                            <strong>Payment:</strong> Cash on Delivery only. Pay in cash when your order arrives.
+                        </div>
+
+                        <div class="checkout-actions">
+                            <button type="submit" class="mm-btn">Verify &amp; Place Order</button>
+                            <a class="checkout-link" asp-controller="Checkout" asp-action="Index">Edit delivery details</a>
+                        </div>
+                    </form>
+                }
+
+                @if (Model.OtpSent)
+                {
+                    <div class="checkout-secondary-actions">
+                        <form asp-controller="Checkout" asp-action="ResendOtp" method="post">
+                            @if (Model.CanResend)
+                            {
+                                <button type="submit" class="mm-btn mm-btn-light">Resend OTP</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="mm-btn mm-btn-light" disabled>Resend OTP</button>
+                            }
+                        </form>
+                        <form asp-controller="Checkout" asp-action="ChangePhone" method="post">
+                            <button type="submit" class="mm-btn mm-btn-light">Change phone number</button>
+                        </form>
+                        <a class="checkout-link" asp-controller="Cart" asp-action="Index">Back to order</a>
+                        @if (!Model.CanResend && Model.SecondsUntilResend > 0)
+                        {
+                            <span class="checkout-wait">Resend available in @Model.SecondsUntilResend seconds.</span>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <aside class="checkout-summary-wrap">
+            @await Html.PartialAsync("_CheckoutSummary", Model.Items)
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

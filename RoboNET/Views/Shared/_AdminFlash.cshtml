@@ -1,0 +1,14 @@
+@{
+    var message = TempData["AdminMessage"] as string;
+    var error = TempData["AdminError"] as string;
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="admin-flash" role="status">@message</div>
+}
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="admin-flash error" role="alert">@error</div>
+}

@@ -1,0 +1,163 @@
+@model AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin Sign In";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+
+<style>
+    .admin-login-page {
+        display: flex;
+        justify-content: center;
+        padding: 28px 16px 48px;
+    }
+
+    .admin-login-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 26px 26px 24px;
+        border: 1px solid #d9d9d9;
+        border-top: 4px solid #3c773c;
+        background: #ffffff;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .admin-login-kicker {
+        margin: 0 0 6px;
+        color: #2f6b3a;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .admin-login-card h1 {
+        margin: 0 0 6px;
+        color: #1c1c1c;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .admin-login-sub {
+        margin: 0 0 20px;
+        color: #666666;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .admin-login-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .admin-login-field label {
+        color: #333333;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .admin-login-field .mm-input {
+        width: 100%;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .admin-login-remember {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+        color: #333333;
+        font-size: 13px;
+    }
+
+    .admin-login-remember input {
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        accent-color: #3c773c;
+    }
+
+    .admin-login-submit {
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    .admin-login-back {
+        display: inline-block;
+        margin-top: 16px;
+        color: #146eb4;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .admin-login-back:hover {
+        text-decoration: underline;
+    }
+
+    .admin-login-card .validation-summary-errors {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border: 1px solid #a33a2b;
+        border-left: 4px solid #a33a2b;
+        background: #fbf1ef;
+        color: #7a2b20;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .admin-login-card .validation-summary-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .admin-login-card .validation-summary-valid {
+        display: none;
+    }
+
+    .admin-login-card .field-error {
+        color: #a33a2b;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .admin-login-card .field-error:empty {
+        display: none;
+    }
+</style>
+
+<div class="admin-login-page">
+    <div class="admin-login-card">
+        <div class="admin-login-kicker">RoboNET Admin</div>
+        <h1>Sign in</h1>
+        <p class="admin-login-sub">Sign in with your admin account to manage products and categories.</p>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <div class="admin-login-field">
+                <label asp-for="UserName">Username or email</label>
+                <input asp-for="UserName" class="mm-input" autocomplete="username" autofocus />
+                <span asp-validation-for="UserName" class="field-error"></span>
+            </div>
+            <div class="admin-login-field" style="margin-top: 14px;">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" class="mm-input" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+            <label class="admin-login-remember" asp-for="RememberMe">
+                <input asp-for="RememberMe" />
+                <span>Remember me on this device</span>
+            </label>
+            <button type="submit" class="mm-btn admin-login-submit">Sign In</button>
+        </form>
+
+        <a class="admin-login-back" asp-controller="Home" asp-action="Index">&larr; Back to store</a>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

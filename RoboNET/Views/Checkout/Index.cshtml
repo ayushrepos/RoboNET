@@ -1,0 +1,86 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_CheckoutStyles")
+
+<div class="checkout-page">
+    <h1 class="page-heading">Checkout</h1>
+    <p class="page-sub">Enter your delivery details. We'll confirm your phone number with a one-time code before the order is placed.</p>
+
+    <ol class="checkout-steps">
+        <li class="active"><span class="step-num">1</span>Delivery details</li>
+        <li><span class="step-num">2</span>Phone verification</li>
+        <li><span class="step-num">3</span>Order confirmation</li>
+    </ol>
+
+    <div class="checkout-grid">
+        <section class="checkout-panel">
+            <h2 class="checkout-panel-head">Delivery details</h2>
+            <div class="checkout-panel-body">
+                <form asp-controller="Checkout" asp-action="Index" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="checkout-form-grid">
+                        <div class="checkout-field full">
+                            <label asp-for="Details.FullName"></label>
+                            <input asp-for="Details.FullName" class="mm-input" autocomplete="name" />
+                            <span asp-validation-for="Details.FullName" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label asp-for="Details.Email"></label>
+                            <input asp-for="Details.Email" class="mm-input" type="email" autocomplete="email" />
+                            <span asp-validation-for="Details.Email" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label asp-for="Details.AddressLine1"></label>
+                            <input asp-for="Details.AddressLine1" class="mm-input" autocomplete="address-line1" />
+                            <span asp-validation-for="Details.AddressLine1" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label asp-for="Details.AddressLine2"></label>
+                            <input asp-for="Details.AddressLine2" class="mm-input" autocomplete="address-line2" />
+                            <span asp-validation-for="Details.AddressLine2" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label asp-for="Details.City"></label>
+                            <input asp-for="Details.City" class="mm-input" autocomplete="address-level2" />
+                            <span asp-validation-for="Details.City" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label asp-for="Details.State"></label>
+                            <input asp-for="Details.State" class="mm-input" autocomplete="address-level1" />
+                            <span asp-validation-for="Details.State" class="field-error"></span>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label asp-for="Details.PostalCode"></label>
+                            <input asp-for="Details.PostalCode" class="mm-input" autocomplete="postal-code" />
+                            <span asp-validation-for="Details.PostalCode" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button type="submit" class="mm-btn">Continue to Phone Verification</button>
+                        <a class="checkout-link" asp-controller="Cart" asp-action="Index">Back to order</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="checkout-summary-wrap">
+            @await Html.PartialAsync("_CheckoutSummary", Model.Items)
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

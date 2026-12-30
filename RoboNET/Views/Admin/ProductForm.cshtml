@@ -1,0 +1,98 @@
+@model ProductFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Add Product";
+}
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@await Html.PartialAsync("_AdminSidebar", "products")
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AdminStyles")
+
+<div class="admin-main">
+    @await Html.PartialAsync("_AdminFlash")
+
+    <div class="admin-header">
+        <div>
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a asp-action="Index">Admin</a><span>/</span><a asp-action="Products">Products</a><span>/</span>@(isEdit ? "Edit" : "Add")
+            </nav>
+            <h1 class="page-heading">@(isEdit ? "Edit Product" : "Add Product")</h1>
+            <p class="page-sub">@(isEdit ? $"Update the details for SKU {Model.Sku}." : "Add a new part to the RoboNET catalog.")</p>
+        </div>
+        @if (isEdit)
+        {
+            <div class="admin-actions">
+                <a class="mm-btn mm-btn-light" asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" target="_blank" rel="noopener">View in Store</a>
+            </div>
+        }
+    </div>
+
+    <form class="admin-form-card" asp-action="@(isEdit ? "EditProduct" : "NewProduct")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-grid">
+            <div class="form-field full">
+                <label asp-for="Name">Product name</label>
+                <input asp-for="Name" class="mm-input" maxlength="150" autofocus />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Sku">SKU</label>
+                <input asp-for="Sku" class="mm-input" maxlength="40" />
+                <span class="hint">Must be unique, for example RN-1001.</span>
+                <span asp-validation-for="Sku" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="CategoryId">Category</label>
+                <select asp-for="CategoryId" class="mm-input" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+                    <option value="">Select a category</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Price">Price (USD)</label>
+                <input asp-for="Price" class="mm-input" type="number" step="0.01" min="0" max="99999999.99" />
+                <span asp-validation-for="Price" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Stock">Stock</label>
+                <input asp-for="Stock" class="mm-input" type="number" step="1" min="0" max="1000000" />
+                <span class="hint">Set to 0 to show as out of stock.</span>
+                <span asp-validation-for="Stock" class="field-error"></span>
+            </div>
+
+            <div class="form-field full">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" class="mm-input" rows="6" maxlength="4000"></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+
+            <div class="form-field full">
+                <label class="form-check" asp-for="Featured">
+                    <input asp-for="Featured" />
+                    <span>Feature this product</span>
+                </label>
+                <span class="hint">The home page shows up to 10 featured products, newest first.</span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="mm-btn">@(isEdit ? "Save Changes" : "Create Product")</button>
+            <a class="mm-btn mm-btn-light" asp-action="Products">Cancel</a>
+            @if (isEdit)
+            {
+                <span class="admin-form-meta">Product #@Model.Id</span>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

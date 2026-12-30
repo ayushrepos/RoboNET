@@ -1,7 +1,38 @@
 -- RoboNET store catalog schema and sample products.
--- Run against the existing `robo_net` database (which already has the `category` table).
+-- Run against the `robo_net` database after creating it.
 
 USE robo_net;
+
+CREATE TABLE IF NOT EXISTS `category` (
+  `Id` int NOT NULL AUTO_INCREMENT,
+  `Name` varchar(100) NOT NULL,
+  PRIMARY KEY (`Id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT IGNORE INTO `category` (`Id`, `Name`) VALUES
+(1, 'PROMOTIONAL SALE'),
+(2, 'MULTIROTOR SPARE PARTS'),
+(3, 'T-MOTOR PARTS'),
+(4, 'BATTERIES & CHARGERS'),
+(5, 'MOTORS'),
+(6, 'MECHANICAL PARTS'),
+(7, 'E-BIKE PARTS'),
+(8, 'AUTOMATION, LASER ENGRAVER, CNC'),
+(9, 'SOLAR PANEL CLEANING ROBOT PARTS'),
+(10, 'SOLAR VFD AND PUMP'),
+(11, 'MOTOR DRIVES & DRIVERS'),
+(12, 'POWER SUPPLY'),
+(13, '3D PRINTER'),
+(14, 'ROBOT KITS'),
+(15, 'ROBOT WHEELS'),
+(16, 'ROBOT PARTS'),
+(17, 'IOT - WIRELESS SOLUTIONS'),
+(18, 'DEVELOPMENT BOARD'),
+(19, 'RASPBERRY PI'),
+(20, 'PROGRAMMERS'),
+(21, 'SENSORS'),
+(22, 'DISPLAYS'),
+(23, 'INFORMATION');
 
 CREATE TABLE IF NOT EXISTS `product` (
   `Id` int NOT NULL AUTO_INCREMENT,

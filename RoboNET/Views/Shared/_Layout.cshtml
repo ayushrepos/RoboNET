@@ -174,6 +174,26 @@
             text-decoration: underline;
         }
 
+        .site-nav-links .account-name {
+            display: inline-block;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #555555;
+            vertical-align: middle;
+        }
+
+        .account-logout-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .site-nav-links .nav-link-btn {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
         .cart-badge {
             display: inline-block;
             min-width: 18px;
@@ -342,6 +362,26 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link account-name" title="@User.Identity.Name">@User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form class="account-logout-form" asp-area="" asp-controller="Account" asp-action="UserLogout" method="post">
+                                    <button type="submit" class="nav-link nav-link-btn">Sign Out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="UserLogin">Sign In</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Signup">Sign Up</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Index">Admin</a>
                         </li>

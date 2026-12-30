@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RoboNET.Data;
@@ -35,14 +37,30 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.Cookie.Name = "RoboNET.Admin";
+    options.Cookie.Name = "RoboNET.Auth";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.LoginPath = "/Admin/Login";
+    options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Admin/AccessDenied";
-    // Session cookie unless "Remember me" is checked, which keeps the admin signed in for 14 days.
+    // Session cookie unless "Remember me" is checked, which keeps the user signed in for 14 days.
     options.ExpireTimeSpan = TimeSpan.FromDays(14);
     options.SlidingExpiration = true;
+    options.Events = new CookieAuthenticationEvents
+    {
+        // Admin pages send guests to the admin sign-in page. Other pages use the customer sign-in page.
+        OnRedirectToLogin = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/Admin"))
+            {
+                var returnUrl = context.Request.PathBase + context.Request.Path + context.Request.QueryString;
+                context.Response.Redirect("/Admin/Login?returnUrl=" + Uri.EscapeDataString(returnUrl));
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddAuthorization(options =>

@@ -194,12 +194,19 @@
             <a class="mm-btn mm-btn-light" asp-controller="Category" asp-action="Index">Continue Shopping</a>
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <div class="cart-total"><span>Order total</span>@("$" + Model.Total.ToString("0.00", CultureInfo.InvariantCulture))</div>
-                <form asp-controller="Cart" asp-action="PlaceOrder" method="post">
-                    <button type="submit" class="mm-btn">Place Order</button>
-                </form>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Cart" asp-action="PlaceOrder" method="post">
+                        <button type="submit" class="mm-btn">Place Order</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="mm-btn" asp-controller="Account" asp-action="UserLogin" asp-route-returnUrl="@Url.Action("Index", "Checkout")">Sign In to Order</a>
+                }
             </div>
         </div>
 
-        <p class="cart-note">Payment is Cash on Delivery only. You'll verify your phone number with a one-time code before placing your order.</p>
+        <p class="cart-note">Payment is Cash on Delivery only. Sign in to place your order. We'll verify your phone number with a one-time code before the order is saved.</p>
     }
 </div>

@@ -1,0 +1,49 @@
+@model UserLoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AuthStyles")
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-kicker">RoboNET Account</div>
+        <h1>Sign in</h1>
+        <p class="auth-sub">Sign in to your account to place your order.</p>
+
+        <form asp-controller="Account" asp-action="UserLogin" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="auth-field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="mm-input" type="email" autocomplete="email" autofocus />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="mm-input" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <label class="auth-remember" asp-for="RememberMe">
+                <input asp-for="RememberMe" />
+                <span>Remember me on this device</span>
+            </label>
+
+            <button type="submit" class="mm-btn auth-submit">Sign In</button>
+        </form>
+
+        <p class="auth-switch">
+            New to RoboNET? <a asp-controller="Account" asp-action="Signup" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+        </p>
+
+        <a class="auth-back" asp-controller="Home" asp-action="Index">&larr; Back to store</a>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

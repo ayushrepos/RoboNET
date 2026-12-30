@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoboNET.Data;
 using RoboNET.Models;
@@ -7,6 +9,7 @@ using RoboNET.Services;
 
 namespace RoboNET.Controllers
 {
+    [Authorize]
     public class CheckoutController : Controller
     {
         private const int OtpExpiryMinutes = 5;
@@ -38,9 +41,15 @@ namespace RoboNET.Controllers
                 return RedirectToAction("Index", "Cart");
             }
 
+            var details = CheckoutSession.GetDetails(HttpContext.Session) ?? new CheckoutDetails();
+            if (string.IsNullOrWhiteSpace(details.Email))
+            {
+                details.Email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+            }
+
             return View(new CheckoutViewModel
             {
-                Details = CheckoutSession.GetDetails(HttpContext.Session) ?? new CheckoutDetails(),
+                Details = details,
                 Items = items
             });
         }

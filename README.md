@@ -8,7 +8,8 @@ A robotics and electronics parts store built with ASP.NET Core MVC and MySQL. It
 
 - Storefront with categories, search, product pages, featured products, and a session cart
 - Admin panel for products and categories, including stock, featured flags, and search/filter
-- ASP.NET Core Identity login for the admin area, with an `Admin` role policy
+- ASP.NET Core Identity accounts: customer sign in and sign up pages (`/Account/Login`, `/Account/Signup`), plus admin login with an `Admin` role policy
+- Sign-in is required before a customer can place an order through checkout
 - Checkout with customer name, email, delivery address, and phone verification
 - Cash on Delivery only, shown on the order page, verification page, and confirmation
 - Orders and order items saved in MySQL, with product stock reduced in the same transaction
@@ -32,7 +33,7 @@ A robotics and electronics parts store built with ASP.NET Core MVC and MySQL. It
 
 ## Checkout flow
 
-1. On the order page, **Place Order** opens `/Checkout`.
+1. On the order page, guests see **Sign In to Order** and go to `/Account/Login`, where they can also create an account. Signed-in customers use **Place Order**, which opens `/Checkout`.
 2. The customer enters their name, email, and delivery address.
 3. The next page asks for a mobile number. **Send OTP** generates a 6-digit code and sends it through the configured SMS sender.
 4. The customer enters the code. It expires after 5 minutes, resend has a 30-second cooldown, and 5 wrong attempts lock the code until a new one is requested.

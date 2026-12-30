@@ -1,0 +1,51 @@
+@model UserRegisterViewModel
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+@await Html.PartialAsync("_StoreStyles")
+@await Html.PartialAsync("_AuthStyles")
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-kicker">RoboNET Account</div>
+        <h1>Create an account</h1>
+        <p class="auth-sub">Sign up to place your order.</p>
+
+        <form asp-controller="Account" asp-action="Signup" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="auth-field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="mm-input" type="email" autocomplete="email" autofocus />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="mm-input" autocomplete="new-password" />
+                <span class="auth-hint">At least 8 characters, with an uppercase letter, a lowercase letter, and a digit.</span>
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="ConfirmPassword"></label>
+                <input asp-for="ConfirmPassword" class="mm-input" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="mm-btn auth-submit">Sign Up</button>
+        </form>
+
+        <p class="auth-switch">
+            Already have an account? <a asp-controller="Account" asp-action="UserLogin" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>
+        </p>
+
+        <a class="auth-back" asp-controller="Home" asp-action="Index">&larr; Back to store</a>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
